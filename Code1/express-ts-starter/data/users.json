@@ -1,0 +1,97 @@
+[
+  {
+    "username": "DAve",
+    "passwordHash": "35ae066c49ceec0099beca26236f63e9:96702055d50e8c687569632c89ea1385beea913282e2afd22d2f68b3848aa9ae",
+    "basket": [],
+    "purchases": [
+      {
+        "items": [
+          [
+            "Milk",
+            8
+          ]
+        ],
+        "total_sum": 160,
+        "time": 1773305834974
+      }
+    ],
+    "isAdmin": false,
+    "last_activity": 1773305880056
+  },
+  {
+    "username": "Admin",
+    "passwordHash": "cc198dc6967059c115852266dddd50a4:9048b039ce7b887196193082528fafe7c5e4757a3251301762ce0bd38be76ae8",
+    "basket": [
+      [
+        "Milk",
+        3
+      ]
+    ],
+    "purchases": [
+      {
+        "items": [
+          [
+            "Kartong",
+            6
+          ]
+        ],
+        "total_sum": 3000,
+        "time": 1773306063590
+      }
+    ],
+    "isAdmin": true,
+    "last_activity": 1773306092572
+  },
+  {
+    "username": "Lukas",
+    "passwordHash": "53905b7101afe63e27f461de158cc793:0c3fb2e383129683fc24b23898d035b0d930a4a7eb5dc101733e097281fd7ccd",
+    "basket": [],
+    "purchases": [
+      {
+        "items": [
+          [
+            "Milk",
+            6
+          ]
+        ],
+        "total_sum": 120,
+        "time": 1773298509818
+      }
+    ],
+    "isAdmin": false,
+    "last_activity": 1773301013173
+  },
+  {
+    "username": "Lucas",
+    "passwordHash": "719057b8b136628363bdea5f2a2b3fcf:1f6183a5f3f716ebb6b097abe28907d7af5cd46c8ba45a98c5bdea4ec7da07f9",
+    "basket": [],
+    "purchases": [],
+    "isAdmin": false,
+    "last_activity": null
+  },
+  {
+    "username": "alex",
+    "passwordHash": "ec87d48cffa7a524b5499fcdbb5fd1a9:dcc30ecb97d78a1a2994d62bb9f4d84dc27b17262ffaf7bcabf3b815fbc989e1",
+    "basket": [
+      [
+        "Milk",
+        8
+      ],
+      [
+        "Apple",
+        6
+      ],
+      [
+        "Bread",
+        4
+      ],
+      [
+        "Cheese",
+        5
+      ]
+    ],
+    "purchases": [],
+    "isAdmin": false,
+    "last_activity": 1774521669606
+  }
+]

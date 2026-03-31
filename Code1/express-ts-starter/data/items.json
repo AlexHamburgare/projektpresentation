@@ -1,0 +1,435 @@
+[
+  {
+    "id": "milk-1",
+    "name": "Milk",
+    "stock": 289,
+    "description": "A dairy based white liquid",
+    "priceSek": 20,
+    "tags": [
+      "dairy",
+      "drink"
+    ]
+  },
+  {
+    "id": "bread-1",
+    "name": "Bread",
+    "stock": 96,
+    "description": "A wheat baked loaf",
+    "priceSek": 25,
+    "tags": [
+      "bakery",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "cheese-1",
+    "name": "Cheese",
+    "stock": 195,
+    "description": "A block of processed dairy",
+    "priceSek": 45,
+    "tags": [
+      "dairy",
+      "yellow"
+    ]
+  },
+  {
+    "id": "banana-e5880a",
+    "name": "Banana",
+    "stock": 100,
+    "description": "A long fruit which monkeys eat",
+    "priceSek": 7,
+    "tags": [
+      "fruit",
+      "yellow"
+    ]
+  },
+  {
+    "id": "apple-1",
+    "name": "Apple",
+    "stock": 44,
+    "description": "A crisp red fruit often eaten fresh",
+    "priceSek": 6,
+    "tags": [
+      "fruit",
+      "fresh"
+    ]
+  },
+  {
+    "id": "orange-1",
+    "name": "Orange",
+    "stock": 10,
+    "description": "A juicy citrus fruit rich in vitamin C",
+    "priceSek": 8,
+    "tags": [
+      "fruit",
+      "citrus"
+    ]
+  },
+  {
+    "id": "yogurt-1",
+    "name": "Yogurt",
+    "stock": 10,
+    "description": "A creamy dairy product made from fermented milk",
+    "priceSek": 15,
+    "tags": [
+      "dairy",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "butter-1",
+    "name": "Butter",
+    "stock": 50,
+    "description": "A soft yellow dairy spread",
+    "priceSek": 30,
+    "tags": [
+      "dairy",
+      "spread"
+    ]
+  },
+  {
+    "id": "chicken-breast-1",
+    "name": "Chicken Breast",
+    "stock": 100,
+    "description": "Fresh boneless chicken breast fillets",
+    "priceSek": 65,
+    "tags": [
+      "meat",
+      "protein"
+    ]
+  },
+  {
+    "id": "ground-beef-1",
+    "name": "Ground Beef",
+    "stock": 100,
+    "description": "Minced beef perfect for burgers or pasta",
+    "priceSek": 75,
+    "tags": [
+      "meat",
+      "protein"
+    ]
+  },
+  {
+    "id": "salmon-1",
+    "name": "Salmon",
+    "stock": 50,
+    "description": "Fresh Atlantic salmon fillet",
+    "priceSek": 95,
+    "tags": [
+      "fish",
+      "protein"
+    ]
+  },
+  {
+    "id": "rice-1kg",
+    "name": "Rice",
+    "stock": 500,
+    "description": "Long grain white rice, 1 kg bag",
+    "priceSek": 22,
+    "tags": [
+      "grain",
+      "staple"
+    ]
+  },
+  {
+    "id": "pasta-1",
+    "name": "Pasta",
+    "stock": 500,
+    "description": "Durum wheat pasta suitable for all sauces",
+    "priceSek": 18,
+    "tags": [
+      "grain",
+      "staple"
+    ]
+  },
+  {
+    "id": "tomato-1",
+    "name": "Tomato",
+    "stock": 15,
+    "description": "Fresh red tomatoes perfect for salads",
+    "priceSek": 5,
+    "tags": [
+      "vegetable",
+      "fresh"
+    ]
+  },
+  {
+    "id": "cucumber-1",
+    "name": "Cucumber",
+    "stock": 15,
+    "description": "A crisp green vegetable often used in salads",
+    "priceSek": 7,
+    "tags": [
+      "vegetable",
+      "fresh"
+    ]
+  },
+  {
+    "id": "lettuce-1",
+    "name": "Lettuce",
+    "stock": 0,
+    "description": "A leafy green vegetable for salads",
+    "priceSek": 12,
+    "tags": [
+      "vegetable",
+      "fresh"
+    ]
+  },
+  {
+    "id": "coffee-1",
+    "name": "Coffee",
+    "stock": 15,
+    "description": "Ground coffee beans with rich aroma",
+    "priceSek": 55,
+    "tags": [
+      "drink",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "tea-1",
+    "name": "Tea",
+    "stock": 0,
+    "description": "Black tea bags for a warm beverage",
+    "priceSek": 28,
+    "tags": [
+      "drink",
+      "warm"
+    ]
+  },
+  {
+    "id": "juice-apple-1",
+    "name": "Apple Juice",
+    "stock": 0,
+    "description": "Sweet apple juice made from fresh apples",
+    "priceSek": 20,
+    "tags": [
+      "drink",
+      "fruit"
+    ]
+  },
+  {
+    "id": "chips-1",
+    "name": "Potato Chips",
+    "stock": 0,
+    "description": "Crispy salted potato chips",
+    "priceSek": 25,
+    "tags": [
+      "snack",
+      "salty"
+    ]
+  },
+  {
+    "id": "chocolate-1",
+    "name": "Chocolate Bar",
+    "stock": 0,
+    "description": "Sweet milk chocolate bar",
+    "priceSek": 15,
+    "tags": [
+      "snack",
+      "sweet"
+    ]
+  },
+  {
+    "id": "icecream-1",
+    "name": "Ice Cream",
+    "stock": 0,
+    "description": "Vanilla flavored frozen dessert",
+    "priceSek": 32,
+    "tags": [
+      "dessert",
+      "sweet"
+    ]
+  },
+  {
+    "id": "pizza-1",
+    "name": "Frozen Pizza",
+    "stock": 0,
+    "description": "Ready to bake cheese and tomato pizza",
+    "priceSek": 45,
+    "tags": [
+      "frozen",
+      "dinner"
+    ]
+  },
+  {
+    "id": "eggs-6pack",
+    "name": "Eggs 6-pack",
+    "stock": 0,
+    "description": "Six fresh farm eggs in a small carton",
+    "priceSek": 20,
+    "tags": [
+      "dairy",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "eggs-12pack",
+    "name": "Eggs 12-pack",
+    "stock": 0,
+    "description": "Twelve fresh farm eggs",
+    "priceSek": 35,
+    "tags": [
+      "dairy",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "eggs-18pack",
+    "name": "Eggs 18-pack",
+    "stock": 0,
+    "description": "Large pack of eighteen fresh eggs",
+    "priceSek": 48,
+    "tags": [
+      "dairy",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "milk-light-1l",
+    "name": "Milk 0.5%",
+    "stock": 0,
+    "description": "Low fat dairy milk, 1 liter",
+    "priceSek": 19,
+    "tags": [
+      "dairy",
+      "drink"
+    ]
+  },
+  {
+    "id": "milk-standard-1l",
+    "name": "Milk 1.5%",
+    "stock": 0,
+    "description": "Standard dairy milk, 1 liter",
+    "priceSek": 20,
+    "tags": [
+      "dairy",
+      "drink"
+    ]
+  },
+  {
+    "id": "milk-whole-1l",
+    "name": "Milk 3%",
+    "stock": 0,
+    "description": "Whole milk with rich flavor, 1 liter",
+    "priceSek": 22,
+    "tags": [
+      "dairy",
+      "drink"
+    ]
+  },
+  {
+    "id": "bread-white-1",
+    "name": "White Bread",
+    "stock": 0,
+    "description": "Soft white wheat loaf",
+    "priceSek": 24,
+    "tags": [
+      "bakery",
+      "breakfast"
+    ]
+  },
+  {
+    "id": "bread-wholegrain-1",
+    "name": "Wholegrain Bread",
+    "stock": 0,
+    "description": "Fiber rich wholegrain loaf",
+    "priceSek": 28,
+    "tags": [
+      "bakery",
+      "healthy"
+    ]
+  },
+  {
+    "id": "bread-sourdough-1",
+    "name": "Sourdough Bread",
+    "stock": 0,
+    "description": "Artisan sourdough with crispy crust",
+    "priceSek": 35,
+    "tags": [
+      "bakery",
+      "artisan"
+    ]
+  },
+  {
+    "id": "banana-1kg",
+    "name": "Banana 1kg",
+    "stock": 0,
+    "description": "One kilogram of fresh bananas",
+    "priceSek": 18,
+    "tags": [
+      "fruit",
+      "fresh"
+    ]
+  },
+  {
+    "id": "banana-organic-1kg",
+    "name": "Banana Organic 1kg",
+    "stock": 0,
+    "description": "Organic bananas grown without pesticides",
+    "priceSek": 25,
+    "tags": [
+      "fruit",
+      "organic"
+    ]
+  },
+  {
+    "id": "chocolate-dark-1",
+    "name": "Dark Chocolate 70%",
+    "stock": 0,
+    "description": "Rich dark chocolate with 70% cocoa",
+    "priceSek": 18,
+    "tags": [
+      "snack",
+      "sweet"
+    ]
+  },
+  {
+    "id": "chocolate-milk-1",
+    "name": "Milk Chocolate",
+    "stock": 0,
+    "description": "Creamy milk chocolate bar",
+    "priceSek": 15,
+    "tags": [
+      "snack",
+      "sweet"
+    ]
+  },
+  {
+    "id": "chocolate-white-1",
+    "name": "White Chocolate",
+    "stock": 0,
+    "description": "Sweet white chocolate bar",
+    "priceSek": 16,
+    "tags": [
+      "snack",
+      "sweet"
+    ]
+  },
+  {
+    "id": "test-item3",
+    "name": "fiskmås",
+    "stock": 10,
+    "priceSek": 6,
+    "tags": []
+  },
+  {
+    "id": "strumpa-a44fdc",
+    "name": "strumpa",
+    "stock": 2000,
+    "priceSek": 10,
+    "tags": [
+      "clothing",
+      "yellow"
+    ]
+  },
+  {
+    "id": "kartong-bcbc23",
+    "name": "Kartong",
+    "stock": 29994,
+    "priceSek": 500,
+    "tags": [
+      "papper"
+    ]
+  }
+]

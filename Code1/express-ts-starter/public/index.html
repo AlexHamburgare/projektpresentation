@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Online Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  </head>
+
+  <body>
+    <div class="top-right">
+      <button id="loginBtn">Login</button>
+      <button id="registerBtn">Register</button>
+
+      <span id="helloText" class="hidden"></span>
+      <button id="logoutBtn" class="hidden">Logout</button>
+    </div>
+
+    <h1>Online Shop</h1>
+    
+
+    <div class="grid">
+      <div class="card">
+        <h2>Items</h2>
+
+        <div class="search-row">
+          <input id="searchInput" placeholder="Search items (name, id, tags)..." />
+          <button id="searchBtn">Search</button>
+          <button id="clearSearchBtn">Clear</button>
+        </div>
+
+        <div id="categoriesPanel"></div>
+
+        <div id="items"></div>
+        <div id="itemsStatus" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h2>Basket</h2>
+        <div id="basket"></div>
+
+        <div class="basket-footer">
+          <div>
+            <div class="muted" id="basketTotal"></div>
+            <div class="warn" id="basketWarn"></div>
+          </div>
+          <button id="checkoutBtn">Checkout</button>
+        </div>
+      </div>
+      <div class="card hidden" id="adminCard">
+        <h2>Admin</h2>
+
+        <button id="showAddItemBtn">Add item</button>
+
+        <div id="addItemForm" class="hidden" style="margin-top:10px;">
+          <input id="adminItemId" placeholder="ID">
+          <input id="adminItemName" placeholder="Name">
+          <input id="adminItemStock" type="number" placeholder="Stock">
+          <input id="adminItemPrice" type="number" placeholder="Price">
+          <input id="adminItemTags" placeholder="Tags (comma separated)">
+          <button id="adminSaveItemBtn">Save</button>
+        </div>
+
+        <div id="adminStatus" class="muted"></div>
+        <hr style="margin: 16px 0;" />
+
+        <h3>Change stock</h3>
+
+        <div id="changeStockForm" style="margin-top: 12px;">
+          <div class="row"><input id="adminStockItemId" placeholder="Item ID" /></div>
+          <div class="row"><input id="adminNewStock" type="number" placeholder="New stock" /></div>
+
+          <div class="modal-actions">
+            <button id="adminUpdateStockBtn">Update stock</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre id="output">{}</pre>
+
+    <!-- Register Modal -->
+    <div class="modal-bg" id="registerModalBg">
+      <div class="modal">
+        <h3>Register</h3>
+
+        <div class="row">
+          <input id="regUser" placeholder="Username" />
+        </div>
+        <div class="row">
+          <input id="regPass" type="password" placeholder="Password" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="closeRegister">Close</button>
+          <button id="doRegister">Register</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-bg" id="loginModalBg">
+      <div class="modal">
+        <h3>Login</h3>
+
+        <div class="row">
+          <input id="logUser" placeholder="Username" />
+        </div>
+        <div class="row">
+          <input id="logPass" type="password" placeholder="Password" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="closeLogin">Close</button>
+          <button id="doLogin">Login</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const output = document.getElementById("output");
+const itemsDiv = document.getElementById("items");
+const basketDiv = document.getElementById("basket");
+const basketTotalEl = document.getElementById("basketTotal");
+const basketWarnEl = document.getElementById("basketWarn");
+const itemsStatusEl = document.getElementById("itemsStatus");
+
+const adminCard = document.getElementById("adminCard");
+const showAddItemBtn = document.getElementById("showAddItemBtn");
+const addItemForm = document.getElementById("addItemForm");
+const adminSaveItemBtn = document.getElementById("adminSaveItemBtn");
+const adminStatusEl = document.getElementById("adminStatus");
+
+const adminItemId = document.getElementById("adminItemId");
+const adminItemName = document.getElementById("adminItemName");
+const adminItemStock = document.getElementById("adminItemStock");
+const adminItemPrice = document.getElementById("adminItemPrice");
+const adminItemTags = document.getElementById("adminItemTags");
+
+const adminStockItemId = document.getElementById("adminStockItemId");
+const adminNewStock = document.getElementById("adminNewStock");
+const adminUpdateStockBtn = document.getElementById("adminUpdateStockBtn");
+
+// UI elements
+const loginBtn = document.getElementById("loginBtn");
+const registerBtn = document.getElementById("registerBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const helloText = document.getElementById("helloText");
+
+const registerModalBg = document.getElementById("registerModalBg");
+const loginModalBg = document.getElementById("loginModalBg");
+
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+const categoriesPanel = document.getElementById("categoriesPanel");
+
+const checkoutBtn = document.getElementById("checkoutBtn");
+
+// Local cache for price calculation in the UI
+let itemsCache = [];
+let allItemsCache = [];
+let activeTag = "";
+
+/**
+ * Shows formatted JSON output in the debug/result area.
+ */
+function showResult(data) {
+  output.textContent = JSON.stringify(data, null, 2);
+}
+
+/**
+ * Returns the saved auth token from localStorage.
+ */
+function getToken() {
+  return localStorage.getItem("token") || "";
+}
+
+/**
+ * Returns the saved username from localStorage.
+ */
+function getUsername() {
+  return localStorage.getItem("username") || "";
+}
+
+/**
+ * Checks whether the user is currently logged in.
+ */
+function isLoggedIn() {
+  return !!getToken() && !!getUsername();
+}
+
+/**
+ * Sends a GET request and returns parsed JSON response.
+ */
+async function getJSON(url, auth = false) {
+  const headers = {};
+  if (auth) {
+    const token = getToken();
+    if (token) headers["Authorization"] = "Bearer " + token;
+  }
+
+  const res = await fetch(url, { headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw data;
+  return data;
+}
+
+/**
+ * Sends a POST request with JSON body and returns parsed JSON response.
+ */
+async function postJSON(url, body, auth = false) {
+  const headers = { "Content-Type": "application/json" };
+  if (auth) {
+    const token = getToken();
+    if (token) headers["Authorization"] = "Bearer " + token;
+  }
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body ?? {}),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw data;
+  return data;
+}
+
+// -------------------------
+// Auth UI
+// -------------------------
+
+/**
+ * Updates the interface depending on login and admin status.
+ */
+function setLoggedInUI() {
+  const loggedIn = isLoggedIn();
+
+  loginBtn.classList.toggle("hidden", loggedIn);
+  registerBtn.classList.toggle("hidden", loggedIn);
+
+  helloText.classList.toggle("hidden", !loggedIn);
+  logoutBtn.classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) helloText.textContent = "Hi " + getUsername();
+
+  adminCard.classList.toggle("hidden", localStorage.getItem("isAdmin") !== "true");
+}
+
+// Admin button
+showAddItemBtn.onclick = () => { addItemForm.classList.toggle("hidden") };
+
+adminSaveItemBtn.onclick = async () => {
+  try {
+    const id = adminItemId
+    const name = adminItemName.value.trim();
+    const stock = Number(adminItemStock.value);
+    const priceSek = Number(adminItemPrice.value);
+    const tags = adminItemTags.value.split(",").map(t => t.trim()).filter(Boolean);
+
+    const data = await postJSON("/api/items", {
+      id, name, stock, priceSek, tags
+    }, true)
+
+    showResult(data);
+    adminStatusEl.textContent = "item added"
+
+    adminItemId.value = "";
+    adminItemName.value = ""
+    adminItemPrice.value = ""
+    adminItemStock.value = "";
+    adminItemTags.value = ""
+
+    addItemForm.classList.add("hidden");
+
+    await loadItems("");
+  } catch (err) {
+    showResult(err);
+    adminStatusEl.textContent = "Failed to add item"
+  }
+}
+
+adminUpdateStockBtn.onclick = async () => {
+  try {
+    const id = adminStockItemId.value.trim();
+    const stock = Number(adminNewStock.value);
+
+    const data = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getToken()
+      },
+      body: JSON.stringify({ stock })
+    }).then(async (res) => {
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw json;
+      return json;
+    });
+
+    showResult(data);
+    adminStatusEl.textContent = "Stock updated";
+
+    adminStockItemId.value = "";
+    adminNewStock.value = "";
+
+    await loadItems("");
+  } catch (err) {
+    showResult(err);
+    adminStatusEl.textContent = "Failed to update stock";
+  }
+};
+
+// Open modals
+registerBtn.onclick = () => (registerModalBg.style.display = "flex");
+loginBtn.onclick = () => (loginModalBg.style.display = "flex");
+
+// Close modals
+document.getElementById("closeRegister").onclick = () => (registerModalBg.style.display = "none");
+document.getElementById("closeLogin").onclick = () => (loginModalBg.style.display = "none");
+
+// Close when clicking outside modal box
+registerModalBg.onclick = (e) => {
+  if (e.target === registerModalBg) registerModalBg.style.display = "none";
+};
+loginModalBg.onclick = (e) => {
+  if (e.target === loginModalBg) loginModalBg.style.display = "none";
+};
+
+// Register action
+document.getElementById("doRegister").onclick = async () => {
+  try {
+    const username = document.getElementById("regUser").value.trim();
+    const password = document.getElementById("regPass").value;
+
+    const data = await postJSON("/api/users/register", { username, password }, false);
+    showResult(data);
+
+    registerModalBg.style.display = "none";
+  } catch (err) {
+    showResult(err);
+  }
+};
+
+// Login action
+document.getElementById("doLogin").onclick = async () => {
+  try {
+    const username = document.getElementById("logUser").value.trim();
+    const password = document.getElementById("logPass").value;
+
+    const data = await postJSON("/api/users/login", { username, password }, false);
+    showResult(data);
+
+    if (data.token) localStorage.setItem("token", data.token);
+    localStorage.setItem("username", username);
+    localStorage.setItem("isAdmin", String(data.user?.isAdmin === true))
+
+    loginModalBg.style.display = "none";
+    setLoggedInUI();
+
+    await refreshBasket();
+  } catch (err) {
+    showResult(err);
+  }
+};
+
+logoutBtn.onclick = async () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("username");
+  localStorage.removeItem("isAdmin")
+  setLoggedInUI();
+  renderBasket([]);
+  basketWarnEl.textContent = "Log in to use the basket.";
+  showResult({ ok: true, message: "Logged out" });
+};
+
+/**
+ * Splits a search query into lowercase search tokens.
+ */
+function tokenize(q) {
+  return q
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/**
+ * Calculates Levenshtein distance between two strings.
+ */
+function levenshtein(a, b) {
+  // small + fast enough for short tokens
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  const dp = new Array(n + 1);
+  for (let j = 0; j <= n; j++) dp[j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(
+        dp[j] + 1,      // delete
+        dp[j - 1] + 1,  // insert
+        prev + cost     // replace
+      );
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+/**
+ * Returns the best fuzzy match score for a token against a text.
+ */
+function bestFuzzyScore(token, text, maxPoints) {
+  // Compare token to each word in text, return best similarity score
+  const words = text.split(/[^a-z0-9]+/i).filter(Boolean);
+  let best = 0;
+
+  for (const w of words) {
+    if (w.length < 3) continue;
+    const dist = levenshtein(token, w);
+    const denom = Math.max(token.length, w.length);
+    const sim = 1 - dist / denom; // 0..1
+    if (sim > best) best = sim;
+  }
+
+  // only reward decent similarities
+  if (best < 0.6) return 0;
+  return Math.round(best * maxPoints);
+}
+
+/**
+ * Scores one item against all search tokens.
+ */
+function scoreItem(it, tokens) {
+  const name = String(it.name ?? "").toLowerCase();
+  const desc = String(it.description ?? "").toLowerCase();
+  const id = String(it.id ?? "").toLowerCase();
+  const tagsArr = Array.isArray(it.tags) ? it.tags : [];
+  const tags = tagsArr.join(" ").toLowerCase();
+
+  let score = 0;
+  let matchedTokens = 0;
+
+  for (const t of tokens) {
+    let tokenScore = 0;
+
+    // ===== NAME (highest weight) =====
+    if (name === t) tokenScore += 120;
+    else if (name.startsWith(t)) tokenScore += 90;
+    else if (name.includes(t)) tokenScore += 60;
+
+    // ===== TAGS (high) =====
+    // exact tag match
+    if (tagsArr.some((x) => String(x).toLowerCase() === t)) tokenScore += 80;
+    else if (tags.includes(t)) tokenScore += 45;
+
+    // ===== DESCRIPTION (medium) =====
+    if (desc) {
+      if (desc.includes(t)) tokenScore += 35;
+    }
+
+    // ===== ID (low) =====
+    if (id.includes(t)) tokenScore += 15;
+
+    // ===== FUZZY (typos / partial word similarity) =====
+    // only apply fuzzy for length>=3 to avoid noisy scoring
+    if (t.length >= 3) {
+      tokenScore += bestFuzzyScore(t, name, 45);
+      tokenScore += bestFuzzyScore(t, tags, 25);
+      if (desc) tokenScore += bestFuzzyScore(t, desc, 20);
+    }
+
+    if (tokenScore > 0) matchedTokens += 1;
+    score += tokenScore;
+  }
+
+  // ===== Coverage bonus: reward matching multiple tokens =====
+  if (tokens.length > 1) {
+    const coverage = matchedTokens / tokens.length; // 0..1
+    score += Math.round(coverage * 60);
+  }
+
+  return score;
+}
+
+/**
+ * Ranks items by relevance to the search query.
+ */
+function rankItems(items, query) {
+  const tokens = tokenize(query);
+  if (tokens.length === 0) {
+    return items.map((it) => ({ it, score: 0 }));
+  }
+
+  return items
+    .map((it) => ({ it, score: scoreItem(it, tokens) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || String(a.it.name).localeCompare(String(b.it.name)));
+}
+
+// -------------------------
+// Items
+// -------------------------
+
+/**
+ * Renders the item list in the items section.
+ */
+function renderItems(items) {
+  itemsDiv.innerHTML = "";
+
+  if (!items || items.length === 0) {
+    itemsDiv.innerHTML = "<div class='muted'>No items found.</div>";
+    return;
+  }
+
+  for (const it of items) {
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const tags = (it.tags || []).map((t) => `<span class="pill">${t}</span>`).join(" ");
+
+    row.innerHTML = `
+  <div>
+    <div class="item-title">${escapeHtml(it.name)}</div>
+    <div class="muted">
+      ${escapeHtml(it.id)} • ${Number(it.priceSek)} SEK
+    </div>
+    <div class="muted">Stock: ${it.stock}</div>
+    ${
+      it.description
+        ? `<div class="muted">${escapeHtml(it.description)}</div>`
+        : ""
+    }
+    <div class="muted">${tags}</div>
+  </div>
+  <div class="controls">
+    <button class="addBtn">Add</button>
+  </div>
+`;
+
+    row.querySelector(".addBtn").onclick = async () => {
+      try {
+        if (!isLoggedIn()) {
+          basketWarnEl.textContent = "Please log in to add items to your basket.";
+          return;
+        }
+        basketWarnEl.textContent = "";
+        const data = await postJSON("/api/users/basket/add", { itemName: it.name, amount: 1 }, true);
+        showResult(data);
+        await refreshBasket();
+        await loadItems("");
+      } catch (err) {
+        showResult(err);
+      }
+    };
+
+    itemsDiv.appendChild(row);
+  }
+}
+
+/**
+ * Renders category buttons from the cached item tags.
+ */
+function renderCategories() {
+  const set = new Set();
+
+  for (const it of allItemsCache) {
+    for (const t of (it.tags || [])) {
+      set.add(String(t));
+    }
+  }
+
+  const tags = Array.from(set).sort((a, b) => a.localeCompare(b));
+
+  categoriesPanel.innerHTML = "";
+
+  if (tags.length === 0) {
+    categoriesPanel.innerHTML = "<div class='muted'>No categories found.</div>";
+    return;
+  }
+
+  for (const tag of tags) {
+    const btn = document.createElement("button");
+    btn.className = "tagBtn" + (tag === activeTag ? " active" : "");
+    btn.textContent = tag;
+
+    btn.onclick = () => {
+      // toggle
+      activeTag = (activeTag === tag) ? "" : tag;
+
+      // update highlight
+      renderCategories();
+
+      // apply category filter + keep ranked search if something is typed
+      applySearch(searchInput.value.trim());
+    };
+
+    categoriesPanel.appendChild(btn);
+  }
+}
+
+/**
+ * Filters and ranks items based on the active tag and search query.
+ */
+function applySearch(query) {
+  const q = (query ?? "").trim();
+
+  if (!allItemsCache.length) {
+    // fallback if items haven't loaded yet
+    allItemsCache = itemsCache;
+  }
+
+  const base = activeTag
+    ? allItemsCache.filter((it) => (it.tags || []).includes(activeTag))
+    : allItemsCache;
+
+  if (!q) {
+    itemsCache = base;
+    renderItems(itemsCache);
+    itemsStatusEl.textContent = activeTag
+      ? `${itemsCache.length} item(s) in "${activeTag}"`
+      : `${itemsCache.length} item(s)`;
+    return;
+  }
+
+  const ranked = rankItems(base, q);
+  itemsCache = ranked.map((x) => x.it);
+  renderItems(itemsCache);
+
+  const top = ranked[0]?.score ?? 0;
+  itemsStatusEl.textContent =
+    `${itemsCache.length} result(s) for "${q}" • top score ${top}`;
+}
+
+/**
+ * Loads items from the API and updates item caches and UI.
+ */
+async function loadItems(query = "") {
+  try {
+    itemsStatusEl.textContent = "Loading...";
+    const url = query ? `/api/items?q=${encodeURIComponent(query)}` : "/api/items";
+    const data = await getJSON(url, false);
+
+    itemsCache = Array.isArray(data.results) ? data.results : [];
+
+    // when loading the full list, cache it + rebuild categories
+    if (!query) {
+      allItemsCache = itemsCache;
+      renderCategories();
+    }
+
+    renderItems(itemsCache);
+    itemsStatusEl.textContent = `${data.count ?? itemsCache.length} item(s)`;
+  } catch (err) {
+    itemsStatusEl.textContent = "";
+    showResult(err);
+  }
+}
+
+searchBtn.onclick = () => applySearch(searchInput.value.trim());
+clearSearchBtn.onclick = () => {
+  searchInput.value = "";
+  activeTag = "";
+  renderCategories();
+  applySearch("");
+};
+
+// Enter key to search
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") applySearch(searchInput.value.trim());
+});
+
+// -------------------------
+// Basket
+// -------------------------
+
+/**
+ * Calculates the total basket price from cached item prices.
+ */
+function calcBasketTotal(basket) {
+  // basket is array of [name, qty]
+  const priceByName = new Map(allItemsCache.map((it) => [it.name, Number(it.priceSek)]));
+  let total = 0;
+
+  for (const entry of basket) {
+    const name = entry[0];
+    const qty = Number(entry[1]);
+    const price = priceByName.get(name);
+    if (typeof price === "number") total += price * qty;
+  }
+  return total;
+}
+
+/**
+ * Renders the current basket contents and total cost.
+ */
+function renderBasket(basket) {
+  basketDiv.innerHTML = "";
+
+  if (!isLoggedIn()) {
+    basketDiv.innerHTML = "<div class='muted'>Log in to use the basket.</div>";
+    basketTotalEl.textContent = "";
+    return;
+  }
+
+  if (!basket || basket.length === 0) {
+    basketDiv.innerHTML = "<div class='muted'>Basket is empty.</div>";
+    basketTotalEl.textContent = "Total: 0 SEK";
+    return;
+  }
+
+  for (const entry of basket) {
+    const name = entry[0];
+    const qty = Number(entry[1]);
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    row.innerHTML = `
+      <div>
+        <div class="item-title">${escapeHtml(name)}</div>
+        <div class="muted">Quantity: ${qty}</div>
+      </div>
+      <div class="controls">
+        <button class="minusBtn">-1</button>
+        <button class="plusBtn">+1</button>
+      </div>
+    `;
+
+    row.querySelector(".plusBtn").onclick = async () => {
+      try {
+        basketWarnEl.textContent = "";
+        const data = await postJSON("/api/users/basket/add", { itemName: name, amount: 1 }, true);
+        showResult(data);
+        await refreshBasket();
+        await loadItems("");
+      } catch (err) {
+        showResult(err);
+      }
+    };
+
+    row.querySelector(".minusBtn").onclick = async () => {
+      try {
+        basketWarnEl.textContent = "";
+        const data = await postJSON("/api/users/basket/remove", { itemName: name, amount: 1 }, true);
+        showResult(data);
+        await refreshBasket();
+        await loadItems("");
+      } catch (err) {
+        showResult(err);
+      }
+    };
+
+    basketDiv.appendChild(row);
+  }
+
+  const total = calcBasketTotal(basket);
+  basketTotalEl.textContent = `Total: ${total} SEK`;
+}
+
+/**
+ * Fetches the latest basket data and refreshes the basket UI.
+ */
+async function refreshBasket() {
+  try {
+    if (!isLoggedIn()) {
+      renderBasket([]);
+      basketWarnEl.textContent = "Log in to use the basket.";
+      return;
+    }
+    basketWarnEl.textContent = "";
+
+    const data = await getJSON("/api/users/basket", true);
+    renderBasket(data.basket);
+  } catch (err) {
+    showResult(err);
+  }
+}
+
+checkoutBtn.onclick = async () => {
+  try {
+    if (!isLoggedIn()) {
+      basketWarnEl.textContent = "Log in to checkout.";
+      return;
+    }
+    basketWarnEl.textContent = "";
+
+    const data = await postJSON("/api/users/checkout", {}, true);
+    showResult(data);
+
+    await refreshBasket();
+  } catch (err) {
+    showResult(err);
+  }
+};
+
+// -------------------------
+// Utils
+// -------------------------
+
+/**
+ * Escapes special HTML characters to prevent HTML injection.
+ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// -------------------------
+// Init
+// -------------------------
+setLoggedInUI();
+loadItems("");
+refreshBasket();
+    </script>
+  </body>
